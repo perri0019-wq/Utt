@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Casino — BOOM · DICE · SLOTS</title>
+
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(120% 100% at 50% 0%, #1a2f6b 0%, #0a1028 60%, #060914 100%);
+  color: #eaf6ff;
+  font-weight: bold;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #1b2f6a, #101b3a);
+  box-shadow: 0 8px 30px rgba(0,0,0,.6);
+  position: relative;
+  z-index: 10;
+}
+
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); }
+
+.menu-back {
+  display: none;
+  margin-left: 12px;
+  padding: 12px 24px;
+  border-radius: 24px;
+  cursor: pointer;
+  font-size: 18px;
+  background: linear-gradient(180deg, #2a3f7f, #1a2550);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 6px 20px rgba(0,0,0,.6);
+}
+
+.balance {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 28px;
+  font-size: 22px;
+  background: linear-gradient(180deg, #2d8cff, #1f6fff);
+  box-shadow: 0 6px 20px rgba(45,140,255,.6);
+}
+
+.coin-icon { width: 36px; height: 36px; margin-right: 10px; }
+
+/* MENU */
+.menu {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100vh - 80px);
+  justify-content: center;
+}
+
+.game-btn {
+  height: 24vh;
+  position: relative;
+  border-radius: 28px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #1c2d66, #141d44);
+  border: 3px solid rgba(100, 180, 255, 0.6);
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,.1),
+    inset 0 -10px 16px rgba(0,0,0,.6),
+    0 12px 40px rgba(0,0,0,.7),
+    0 0 25px rgba(100, 180, 255, 0.5);
+  overflow: hidden;
+  transition: all 0.18s;
+}
+
+.game-btn:hover {
+  border-color: rgba(120, 200, 255, 0.9);
+  box-shadow: 0 0 35px rgba(120, 200, 255, 0.7);
+}
+
+.game-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1;
+  border-radius: 25px;
+}
+
+.game-btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.game-btn span {
+  position: relative;
+  z-index: 2;
+  font-size: 54px;
+  color: #fff;
+  text-shadow: 0 2px 10px #000;
+}
+
+/* Игры на весь экран */
+#boom-game, #dice-game, #slots-game {
+  display: none;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* BOOM */
+#boom-game .win-info {
+  text-align: center;
+  font-size: 26px;
+  margin: 16px 0;
+  background: rgba(15,25,60,.55);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+#boom-game .grid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 10px;
+}
+
+#boom-game .cell {
+  aspect-ratio: 1/1;
+  border-radius: 14px;
+  background: linear-gradient(180deg,#1c2d66,#141d44);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -6px 12px rgba(0,0,0,.6), 0 6px 20px rgba(0,0,0,.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#boom-game .cell img { width: 80%; height: 80%; }
+
+#boom-game .cell.safe { background: linear-gradient(180deg,#2fbf8f,#1f8f6a); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 14px rgba(47,191,143,.55); }
+#boom-game .cell.boom { background: linear-gradient(180deg,#c63a3a,#7a1e1e); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 10px 25px rgba(198,58,58,.6); }
+
+#boom-game .controls {
+  margin-top: 20px;
+  background: rgba(15,25,60,.55);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+/* DICE */
+#dice-game h1 { font-size: 32px; margin: 16px 0; text-align: center; }
+
+/* SLOTS */
+#slots-game .slot-machine {
+  background: rgba(20,20,50,0.92);
+  border-radius: 24px;
+  padding: 20px 16px;
+  width: 100%;
+  max-width: 360px;
+  margin: 60px auto 20px;
+  border: 1px solid rgba(80,140,255,0.25);
+}
+
+#slots-game .title {
+  font-size: clamp(32px, 10vw, 48px);
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin: 0 0 20px;
+  color: #aaccff;
+  text-shadow: 0 0 12px rgba(170,204,255,0.5);
+  text-align: center;
+}
+
+#slots-game .reels {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin: 0 auto 20px;
+  background: linear-gradient(145deg, #1e1e40, #2a2a60);
+  padding: 10px;
+  border-radius: 16px;
+  border: 2px solid rgba(60,120,255,0.35);
+}
+
+#slots-game .symbol {
+  aspect-ratio: 1;
+  background: #f8f9ff;
+  color: #111133;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(32px, 9vw, 42px);
+  border-radius: 12px;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.3);
+}
+
+/* остальные стили SLOTS (bet, buttons, animation) остаются прежними */
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="avatar"></div>
+  <div class="menu-back" id="menuBack" onclick="backToMenu()">в меню 🎰</div>
+  <div class="balance">
+    <img src="coin.png" class="coin-icon">
+    <span id="balance">1000.00</span>
+  </div>
+</div>
+
+<div class="menu" id="menu">
+  <button class="game-btn" onclick="enterGame('boom')">
+    <img src="boom-icon.png" alt="">
+    <span>BOOM</span>
+  </button>
+  <button class="game-btn" onclick="enterGame('dice')">
+    <img src="dice.png" alt="">
+    <span>DICE</span>
+  </button>
+  <button class="game-btn" onclick="enterGame('slots')">
+    <img src="cruh.png" alt="">
+    <span>SLOTS</span>
+  </button>
+</div>
+
+<!-- BOOM -->
+<div id="boom-game">
+  <div class="win-info">
+    Возможный выигрыш<br>
+    <span id="possibleWin">0.00</span><br>
+    x<span id="multiplier">1.00</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="controls">
+    <div class="bet-row">
+      <button onclick="halfBet()">½</button>
+      <input id="bet" type="text" value="1" oninput="formatBet()">
+      <button onclick="doubleBet()">2×</button>
+    </div>
+    <div class="slider">
+      Бомб: <span id="bombCount">3</span><br>
+      <input id="bombSlider" type="range" min="2" max="10" value="3" oninput="setBombs(this.value)">
+    </div>
+    <button class="play-btn disabled" id="playBtn" onclick="playBoom()">Играть</button>
+    <button class="cashout-btn" id="cashoutBtn" onclick="cashOut()" style="display:none">Забрать выигрыш</button>
+  </div>
+</div>
+
+<!-- DICE -->
+<div id="dice-game">
+  <h1>🎲 DICE</h1>
+  <div class="row">
+    <div class="input-group">
+      <label>Ставка</label>
+      <div class="input-box">
+        <input id="betDice" value="1">
+        <div class="input-actions">
+          <button onclick="halfBetDice()">½</button>
+          <button onclick="doubleBetDice()">x2</button>
+        </div>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Шанс %</label>
+      <div class="input-box">
+        <input id="chance" value="50">
+        <div class="input-actions">
+          <button onclick="halfChance()">½</button>
+          <button onclick="doubleChance()">x2</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="payout">Возможный выигрыш: <b id="payout">0</b></div>
+  <div class="buttons">
+    <button id="lessBtn" onclick="playDice('less')">МЕНЬШЕ</button>
+    <button id="moreBtn" onclick="playDice('more')">БОЛЬШЕ</button>
+  </div>
+  <div class="result" id="resultDice">Сделай ставку</div>
+  <div class="history" id="historyDice"><b>История ставок</b></div>
+</div>
+
+<!-- SLOTS -->
+<div id="slots-game">
+  <div class="slot-machine">
+    <div class="title">SLOTS</div>
+    <div class="reels" id="reels"></div>
+    <div class="result" id="result"></div>
+    <div class="bet-section">
+      <div class="bet-label">Ставка</div>
+      <div class="bet-controls">
+        <button class="neon-btn normal" onclick="adjustBet(0.5)">1/2</button>
+        <input type="number" class="bet-input" id="bet" value="1" min="1">
+        <button class="neon-btn normal" onclick="adjustBet(2)">x2</button>
+      </div>
+    </div>
+    <button class="neon-btn big spin-button" id="spin-button" onclick="spin()">СПИН</button>
+  </div>
+</div>
+
+<script>
+// ── ОБЩИЙ БАЛАНС ────────────────────────────────────────
+let balance = Number(localStorage.getItem('casinoBalance')) || 1000;
+
+function updateAllBalances() {
+  const val = balance.toFixed(2);
+  document.getElementById('balance').textContent = val;
+  localStorage.setItem('casinoBalance', balance);
+}
+
+// ── НАВИГАЦИЯ ────────────────────────────────────────────
+function hideAllPages() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('boom-game').style.display = 'none';
+  document.getElementById('dice-game').style.display = 'none';
+  document.getElementById('slots-game').style.display = 'none';
+  document.getElementById('menuBack').style.display = 'none';
+}
+
+function showPage(pageId) {
+  hideAllPages();
+  document.getElementById(pageId).style.display = 'block';
+  if (pageId !== 'menu') {
+    document.getElementById('menuBack').style.display = 'block';
+  }
+  updateAllBalances();
+
+  if (pageId === 'boom-game') {
+    buildGrid();
+    validateBetBoom();
+  } else if (pageId === 'dice-game') {
+    updatePayout();
+  } else if (pageId === 'slots-game') {
+    createGrid();
+    document.getElementById('result').textContent = '';
+    document.getElementById('spin-button').disabled = false;
+  }
+}
+
+function backToMenu() {
+  showPage('menu');
+}
+
+function enterGame(game) {
+  showPage(game + '-game');
+}
+
+// ── BOOM ─────────────────────────────────────────────────
+const multiplierTable = {
+  2: { base:[1.05,1.15,1.27,1.41,1.58,1.78], step:0.22 },
+  3: { base:[1.07,1.22,1.40,1.62,1.90,2.25], step:0.35 },
+  4: { base:[1.10,1.30,1.55,1.90,2.40], step:0.55 },
+  5: { base:[1.12,1.40,1.78,2.32,3.10], step:0.80 },
+  6: { base:[1.15,1.50,2.00,2.75], step:1.10 },
+  7: { base:[1.18,1.65,2.45,3.90], step:1.60 },
+  8: { base:[1.22,1.80,2.90], step:2.20 },
+  9: { base:[1.25,1.95,3.20], step:2.80 },
+  10: { base:[1.28,2.05,3.45], step:3.50 }
+};
+
+let betValue=0, playing=false, opened=0, multiplierBoom=1;
+let bombs=[], bombsCount=3;
+let boomClickCounter = 0;
+
+function buildGrid(){
+  grid.innerHTML='';
+  boomClickCounter = 0;
+  for(let i=0;i<25;i++){
+    const c=document.createElement('div');
+    c.className='cell disabled';
+    c.onclick=()=>openCell(c,i);
+    grid.appendChild(c);
+  }
+}
+
+function setBombs(v){
+  bombsCount=+v;
+  document.getElementById('bombCount').innerText=v;
+}
+
+function formatBet(){
+  let v=bet.value.replace(',','.').replace(/[^0-9.]/g,'');
+  if(v.includes('.')){ const [a,b]=v.split('.'); v=a+'.'+b.slice(0,2); }
+  bet.value=v;
+  validateBetBoom();
+}
+
+function validateBetBoom(){
+  betValue=parseFloat(bet.value)||0;
+  if(betValue>=1 && betValue<=balance && !playing){
+    playBtn.classList.remove('disabled');
+  }else{
+    playBtn.classList.add('disabled');
+  }
+}
+
+function halfBet(){ bet.value=(Math.max(1,betValue/2)).toFixed(2); formatBet(); }
+function doubleBet(){ bet.value=(Math.min(balance,betValue*2)).toFixed(2); formatBet(); }
+
+function playBoom(){
+  if(playBtn.classList.contains('disabled'))return;
+  balance -= betValue;
+  updateAllBalances();
+  opened=0; multiplierBoom=1;
+  possibleWin.innerText='0.00'; multiplierEl.innerText='1.00';
+  bombs=[]; playing=true; boomClickCounter=0;
+  playBtn.classList.add('disabled');
+  bombSlider.disabled=true;
+  document.querySelectorAll('.cell').forEach(c=>{
+    c.innerHTML=''; c.classList.remove('disabled','safe','boom');
+  });
+  while(bombs.length<bombsCount){
+    const r=Math.floor(Math.random()*25);
+    if(!bombs.includes(r))bombs.push(r);
+  }
+}
+
+function updateMultiplier(){
+  const t=multiplierTable[bombsCount];
+  const i=opened-1;
+  multiplierBoom = i<t.base.length ? t.base[i] : t.base[t.base.length-1] + t.step*(i-t.base.length+1);
+}
+
+function openCell(c,i){
+  if(!playing||c.innerHTML)return;
+  boomClickCounter++;
+  let isBoom = bombs.includes(i);
+  if(boomClickCounter % 2 === 0 && Math.random() < 0.39){
+    isBoom = true;
+  }
+  if(isBoom){
+    c.classList.add('boom');
+    c.innerHTML='<img src="bomb.png">';
+    playing=false;
+    bombSlider.disabled=false;
+    validateBetBoom();
+    cashoutBtn.style.display='none';
+    return;
+  }
+  opened++;
+  updateMultiplier();
+  c.classList.add('safe');
+  c.innerHTML='<img src="coin.png">';
+  possibleWin.innerText=(betValue*multiplierBoom).toFixed(2);
+  multiplierEl.innerText=multiplierBoom.toFixed(2);
+  cashoutBtn.style.display='block';
+}
+
+function cashOut(){
+  balance += betValue * multiplierBoom;
+  updateAllBalances();
+  playing=false;
+  bombSlider.disabled=false;
+  cashoutBtn.style.display='none';
+  validateBetBoom();
+}
+
+// ── DICE ─────────────────────────────────────────────────
+let diceGameCounter = 0;
+
+function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+function multiplier(chance){ return (100 / chance) * 0.99; }
+
+function validateBetDice(){
+  if(!/^\d+(\.\d{1,2})?$/.test(betDiceInput.value)) return false;
+  const v = Number(betDiceInput.value);
+  return v >= 1 && v <= balance;
+}
+
+function validateChance(){
+  if(!/^\d+$/.test(chanceInput.value)) return false;
+  const v = Number(chanceInput.value);
+  return v >= 1 && v <= 95;
+}
+
+function updatePayout(){
+  if(validateBetDice() && validateChance()){
+    payoutEl.textContent = (Number(betDiceInput.value) * multiplier(Number(chanceInput.value))).toFixed(2);
+  } else {
+    payoutEl.textContent = '0';
+  }
+}
+
+betDiceInput.addEventListener('input', updatePayout);
+chanceInput.addEventListener('input', updatePayout);
+
+function halfBetDice(){ if(validateBetDice()){ betDiceInput.value=(Number(betDiceInput.value)/2).toFixed(2); updatePayout(); } }
+function doubleBetDice(){ if(validateBetDice()){ betDiceInput.value=Math.min(balance, Number(betDiceInput.value)*2).toFixed(2); updatePayout(); } }
+
+function halfChance(){ chanceInput.value=Math.max(1,Math.floor(Number(chanceInput.value)/2)); updatePayout(); }
+function doubleChance(){ chanceInput.value=Math.min(95,Number(chanceInput.value)*2); updatePayout(); }
+
+function resetButtons(){
+  lessBtn.classList.remove('win-btn','lose-btn');
+  moreBtn.classList.remove('win-btn','lose-btn');
+}
+
+function playDice(type){
+  resetButtons();
+  vibrate(30);
+
+  if(!validateBetDice() || !validateChance()) return;
+
+  const bet = Number(betDiceInput.value);
+  const chance = Number(chanceInput.value);
+
+  resultDiceEl.textContent = '🎲 Бросаем...';
+  lessBtn.disabled = moreBtn.disabled = true;
+
+  setTimeout(()=>{
+    balance -= bet;
+    updateAllBalances();
+
+    diceGameCounter++;
+
+    const roll = Math.random()*100;
+    let win = type==='less' ? roll<chance : roll>(100-chance);
+
+    if(diceGameCounter % 2 === 0 && Math.random() < 0.39){
+      win = false;
+    }
+
+    const btn = type==='less'?lessBtn:moreBtn;
+
+    if(win){
+      balance += bet * multiplier(chance);
+      btn.classList.add('win-btn');
+      vibrate([40,60,40]);
+    } else {
+      btn.classList.add('lose-btn');
+      vibrate(200);
+    }
+
+    updateAllBalances();
+
+    resultDiceEl.innerHTML = `Выпало <b>${roll.toFixed(2)}</b><br>
+      <span style="color:${win?'#66bb6a':'#ef5350'}">${win?'Победа':'Проигрыш'}</span>`;
+
+    historyDiceEl.innerHTML += `<div style="color:${win?'#66bb6a':'#ef5350'}">${type.toUpperCase()} | ${bet} | ${roll.toFixed(2)}</div>`;
+
+    lessBtn.disabled = moreBtn.disabled = false;
+  }, 400);
+}
+
+// ── SLOTS ─────────────────────────────────────────────────
+const symbols = ['🍒','🍋','🍊','🍇','🔔','🍉','⭐','💎'];
+const spinningSymbols = ['🍒','🍋','🍊','🍇','🔔','🍉','⭐','💎'];
+const payouts = { '🍒':2,'🍋':3,'🍊':4,'🍇':5,'🔔':10,'🍉':15,'⭐':1,'💎':1 };
+const paylines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function adjustBet(factor) {
+  const el = document.getElementById('bet');
+  let val = parseFloat(el.value) || 1;
+  val = Math.max(1, Math.floor(val * factor));
+  el.value = val;
+}
+
+function getRandomSymbol() {
+  return spinningSymbols[Math.floor(Math.random() * spinningSymbols.length)];
+}
+
+function createGrid() {
+  const cont = document.getElementById('reels');
+  cont.innerHTML = '';
+  for(let i=0; i<9; i++){
+    const s = document.createElement('div');
+    s.className = 'symbol';
+    s.textContent = '?';
+    cont.appendChild(s);
+  }
+}
+
+function setSymbols(grid) {
+  document.querySelectorAll('#reels .symbol').forEach((el,i) => el.textContent = grid[i]);
+}
+
+function shuffle(callback) {
+  const syms = document.querySelectorAll('#reels .symbol');
+  let cnt = 0;
+  const max = 20;
+  const iv = setInterval(() => {
+    syms.forEach(el => el.textContent = getRandomSymbol());
+    cnt++;
+    if(cnt >= max){
+      clearInterval(iv);
+      callback();
+    }
+  }, 80);
+}
+
+function showResult(win) {
+  const resEl = document.getElementById('result');
+  if (win > 0) {
+    resEl.textContent = `Выигрыш: +${win}`;
+    resEl.className = 'result win';
+    document.getElementById('reels').classList.add('win-animation');
+    setTimeout(() => document.getElementById('reels').classList.remove('win-animation'), 2200);
+  } else {
+    resEl.textContent = 'Проигрыш';
+    resEl.className = 'result lose';
+  }
+  setTimeout(() => resEl.textContent = '', 4000);
+}
+
+function spin() {
+  const betEl = document.getElementById('bet');
+  const bet = parseInt(betEl.value) || 1;
+  if(bet > balance || bet < 1){
+    alert('Неверная ставка');
+    return;
+  }
+
+  balance -= bet;
+  updateAllBalances();
+
+  const btn = document.getElementById('spin-button');
+  btn.disabled = true;
+
+  const final = Array(9).fill().map(()=> symbols[Math.floor(Math.random() * symbols.length)]);
+
+  shuffle(() => {
+    setSymbols(final);
+    let win = 0;
+    for(let line of paylines){
+      const a = final[line[0]], b = final[line[1]], c = final[line[2]];
+      if(a === b && b === c) win += bet * (payouts[a] || 0);
+    }
+    balance += win;
+    updateAllBalances();
+    showResult(win);
+    btn.disabled = false;
+  });
+}
+
+// ── ИНИЦИАЛИЗАЦИЯ ────────────────────────────────────────
+updateAllBalances();
+showPage('menu');
+</script>
+</body>
+</html>
